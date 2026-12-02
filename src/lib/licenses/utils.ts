@@ -8,6 +8,16 @@ export async function hashLicenseKey(licenseKey: string): Promise<string> {
 		.join("");
 }
 
+/**
+ * A self-hosted owner may set `MAILFLARE_LICENSE_OVERRIDE` to `pro` or `team` to run their own
+ * installation with that plan's features and no account seat limit, without contacting Paymug.
+ * Anything else (including unset) keeps the activated license, so the default behaviour is unchanged.
+ */
+export function readLicenseOverride(value: string | undefined): Exclude<LicensePlan, "community"> | null {
+	const plan = value?.trim().toLowerCase();
+	return plan === "pro" || plan === "team" ? plan : null;
+}
+
 export function parseFeatures(value: string): string[] {
 	try {
 		const parsed = JSON.parse(value);

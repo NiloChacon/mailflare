@@ -5,7 +5,7 @@ import { licenseSettings } from "@/db/schema";
 import { LICENSE_PRODUCT_IDS } from "./constants";
 import { callPaymugLicenseApi } from "./paymug";
 import type { LicenseEntitlements, LicensePlan, LicenseStatus, PaymugLicenseAction } from "./types";
-import { hashLicenseKey, normalizeLicensePlan, parseFeatures } from "./utils";
+import { hashLicenseKey, normalizeLicensePlan, parseFeatures, readLicenseOverride } from "./utils";
 
 const LICENSE_SETTINGS_ID = "default";
 
@@ -49,7 +49,9 @@ function toLicenseStatus(settings: typeof licenseSettings.$inferSelect): License
 }
 
 export async function getLicenseStatus(env: CloudflareEnv): Promise<LicenseStatus> {
-	return toLicenseStatus(await getOrCreateLicenseSettings(env));
+	const status = toLicenseStatus(await getOrCreateLicenseSettings(env));
+	const override = readLicenseOverride((env as unknown as { MAILFLARE_LICENSE_OVERRIDE?: string }).MAILFLARE_LICENSE_OVERRIDE);
+	return override ? { ...status, plan: override, state: "active", active: true, seatLimit: null } : status;
 }
 
 export async function getLicenseEntitlements(env: CloudflareEnv): Promise<LicenseEntitlements> {

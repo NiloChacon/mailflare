@@ -92,6 +92,8 @@ Deploying and migrating are separate steps.
 
 Apply all migrations, then activate a Pro or Team key under **Admin → Licenses**. Mailflare sends the key to Paymug and stores only a one-way hash and the activation state.
 
+On an installation you run for yourself, you can set `MAILFLARE_LICENSE_OVERRIDE` to `pro` or `team` (a Worker variable or environment variable) instead. The app then behaves as that plan, active and without an account seat limit, and never contacts Paymug. Any other value, or none, keeps the activated key.
+
 ## Related
 
 - [Troubleshooting](troubleshooting.md)
