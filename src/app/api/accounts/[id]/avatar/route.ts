@@ -25,7 +25,7 @@ export async function POST(request: Request, { params }: AccountRouteParams) {
 	if (!account) return NextResponse.json({ error: "Account not found" }, { status: 404 });
 	const form = await request.formData();
 	const images = getOptimizedAvatarFiles(form);
-	if (!images) return NextResponse.json({ error: "A resized WebP image and preview are required" }, { status: 400 });
+	if (!images) return NextResponse.json({ error: "A resized WebP or JPEG image and preview are required" }, { status: 400 });
 	const key = avatarKeyFor(account.id);
 	await storeAvatarImages(access.env.BUCKET, key, images.full, images.preview);
 	await getDb(access.env).update(users).set({ avatarKey: key }).where(eq(users.id, account.id));

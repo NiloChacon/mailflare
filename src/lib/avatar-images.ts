@@ -5,14 +5,32 @@ export function avatarPreviewKeyFor(key: string): string {
 	return `${key}:preview`;
 }
 
+/** The browser resizes every avatar to WebP, or to JPEG where it cannot encode WebP (Safari). */
+const STORED_AVATAR_TYPES = new Set(["image/webp", "image/jpeg"]);
+
+/** The stored image type read from the bytes themselves, never from the type the client declared. */
+export function sniffStoredAvatarType(bytes: Uint8Array): "image/webp" | "image/jpeg" | null {
+	const ascii = (start: number, end: number) => String.fromCharCode(...bytes.subarray(start, end));
+	if (bytes.length >= 12 && ascii(0, 4) === "RIFF" && ascii(8, 12) === "WEBP") return "image/webp";
+	if (bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return "image/jpeg";
+	return null;
+}
+
 export function getOptimizedAvatarFiles(form: FormData): { full: File; preview: File } | null {
 	const full = form.get("file");
 	const preview = form.get("preview");
 	if (!(full instanceof File) || !(preview instanceof File)) return null;
-	if (full.type !== "image/webp" || preview.type !== "image/webp") return null;
+	if (!STORED_AVATAR_TYPES.has(full.type) || !STORED_AVATAR_TYPES.has(preview.type)) return null;
 	if (!full.size || full.size > MAX_STORED_AVATAR_SIZE) return null;
 	if (!preview.size || preview.size > MAX_PREVIEW_AVATAR_SIZE) return null;
 	return { full, preview };
+}
+
+async function readStoredAvatar(file: File): Promise<{ bytes: ArrayBuffer; contentType: string }> {
+	const bytes = await file.arrayBuffer();
+	const contentType = sniffStoredAvatarType(new Uint8Array(bytes));
+	if (!contentType) throw new Error("Avatar images must be WebP or JPEG");
+	return { bytes, contentType };
 }
 
 export async function storeAvatarImages(
@@ -21,11 +39,13 @@ export async function storeAvatarImages(
 	full: File,
 	preview: File,
 ): Promise<void> {
-	await bucket.put(avatarPreviewKeyFor(key), await preview.arrayBuffer(), {
-		httpMetadata: { contentType: "image/webp" },
+	// Read both before writing either, so a bad file never leaves half an avatar behind.
+	const [fullImage, previewImage] = await Promise.all([readStoredAvatar(full), readStoredAvatar(preview)]);
+	await bucket.put(avatarPreviewKeyFor(key), previewImage.bytes, {
+		httpMetadata: { contentType: previewImage.contentType },
 	});
-	await bucket.put(key, await full.arrayBuffer(), {
-		httpMetadata: { contentType: "image/webp" },
+	await bucket.put(key, fullImage.bytes, {
+		httpMetadata: { contentType: fullImage.contentType },
 	});
 }
 

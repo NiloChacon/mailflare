@@ -6,8 +6,9 @@ import { Upload } from "@/components/icons";
 import { useLanguage } from "@/components/language-provider";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
-import { Input } from "@/components/ui/input";
+import { Input } from "@/design-system";
 import { ProgressiveAvatarImage } from "@/components/progressive-avatar-image";
+import { AVATAR_ACCEPT } from "@/lib/avatar-upload-utils";
 import { Label } from "@/components/ui/label";
 import { useSecurityStatus } from "@/components/settings/security-status-store";
 import { StepUpDialog } from "@/components/settings/step-up-dialog";
@@ -104,7 +105,7 @@ export default function AccountDetailsPage() {
 								<Upload className="h-4 w-4" />
 								{t("account.changeAvatar")}
 							</span>
-							<Input type="file" accept="image/jpeg,image/png,image/webp,image/gif" className="sr-only" onChange={(event) => void uploadAvatar(event.target.files?.[0])} />
+							<Input type="file" accept={AVATAR_ACCEPT} className="sr-only" onChange={(event) => void uploadAvatar(event.target.files?.[0])} />
 						</Label>
 					)}
 				</div>

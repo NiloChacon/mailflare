@@ -248,14 +248,15 @@ test("administrative avatar edits follow the mailbox owner's primary identity", 
 	assert.deepEqual([...new Uint8Array(await response.arrayBuffer())], [1, 2, 3]);
 	for (const id of ["m-sam", "m-sales"]) {
 		const form = new FormData();
-		form.set("file", new File([new Uint8Array([4, 5])], "avatar.webp", { type: "image/webp" }));
-		form.set("preview", new File([new Uint8Array([6])], "preview.webp", { type: "image/webp" }));
+		// The server stores only bytes that are really WebP or JPEG; a JPEG signature is enough here.
+		form.set("file", new File([new Uint8Array([0xff, 0xd8, 0xff, 4, 5])], "avatar.jpg", { type: "image/jpeg" }));
+		form.set("preview", new File([new Uint8Array([0xff, 0xd8, 0xff, 6])], "preview.jpg", { type: "image/jpeg" }));
 		assert.equal((await avatar.POST(f.request("primary", `/api/mailboxes/${id}/avatar`, "POST", form), context(id))).status, 200);
 	}
 	assert.equal(f.sql.prepare("SELECT avatar_key FROM users WHERE id='sam'").get().avatar_key, "avatars/sam");
 	assert.equal(f.sql.prepare("SELECT avatar_key FROM mailboxes WHERE id='m-sam'").get().avatar_key, "avatars/sam");
 	assert.equal(f.sql.prepare("SELECT avatar_key FROM mailboxes WHERE id='m-sales'").get().avatar_key, "mailbox-avatars/m-sales");
-	assert.deepEqual([...f.objects.get("avatars/sam")], [4, 5]);
+	assert.deepEqual([...f.objects.get("avatars/sam")], [0xff, 0xd8, 0xff, 4, 5]);
 	assert.equal(f.objects.has("mailbox-avatars/m-sales:preview"), true);
 });
 

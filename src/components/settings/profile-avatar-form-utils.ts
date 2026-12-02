@@ -1,18 +1,12 @@
 import { authFetch } from "@/lib/auth/client";
-import { appendOptimizedAvatar, MAX_SOURCE_AVATAR_SIZE } from "@/lib/avatar-upload-client";
+import { appendOptimizedAvatar, AVATAR_ACCEPT, validateAvatarSource } from "@/lib/avatar-upload-client";
 import { clearMailboxesCache } from "@/components/mailbox-provider-utils";
 import type { ProfileAvatarUploadResponse } from "./types";
 
-export const PROFILE_AVATAR_ACCEPT = "image/jpeg,image/png,image/webp,image/gif";
+export const PROFILE_AVATAR_ACCEPT = AVATAR_ACCEPT;
 
 export function validateProfileAvatar(file: File): string | null {
-	if (!PROFILE_AVATAR_ACCEPT.split(",").includes(file.type)) {
-		return "Use a JPEG, PNG, WebP, or GIF image";
-	}
-	if (file.size > MAX_SOURCE_AVATAR_SIZE) {
-		return "Image must be 10 MB or smaller";
-	}
-	return null;
+	return validateAvatarSource(file);
 }
 
 export async function uploadProfileAvatar(file: File): Promise<void> {

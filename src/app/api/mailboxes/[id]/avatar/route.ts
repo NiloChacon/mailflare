@@ -59,7 +59,7 @@ export async function POST(request: Request, { params }: MailboxAvatarRouteParam
 		return NextResponse.json({ error: "Expected multipart form data" }, { status: 400 });
 	}
 	const images = getOptimizedAvatarFiles(form);
-	if (!images) return NextResponse.json({ error: "A resized WebP image and preview are required" }, { status: 400 });
+	if (!images) return NextResponse.json({ error: "A resized WebP or JPEG image and preview are required" }, { status: 400 });
 
 	const [mailbox] = await db
 		.select({

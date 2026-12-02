@@ -1,14 +1,10 @@
 import { authFetch } from "@/lib/auth/client";
-import { appendOptimizedAvatar, MAX_SOURCE_AVATAR_SIZE } from "@/lib/avatar-upload-client";
+import { appendOptimizedAvatar, AVATAR_ACCEPT, validateAvatarSource } from "@/lib/avatar-upload-client";
 
-export const CONTACT_AVATAR_ACCEPT = "image/jpeg,image/png,image/webp,image/gif";
+export const CONTACT_AVATAR_ACCEPT = AVATAR_ACCEPT;
 
 export function validateContactAvatar(file: File): string | null {
-	if (!CONTACT_AVATAR_ACCEPT.split(",").includes(file.type)) {
-		return "Use a JPEG, PNG, WebP, or GIF image";
-	}
-	if (file.size > MAX_SOURCE_AVATAR_SIZE) return "Image must be 10 MB or smaller";
-	return null;
+	return validateAvatarSource(file);
 }
 
 export async function uploadContactAvatar(mailboxId: string, address: string, file: File): Promise<void> {
